@@ -79,6 +79,9 @@ def http_post():
     space = body.get("space") or body.get("channel")
     text = body.get("text")
     thread = body.get("thread") or body.get("thread_ts")
+    if thread and not thread.startswith("spaces/"):
+        thread = f"{space}/threads/{thread}"
+
     timeout = float(body.get("timeout", DEFAULT_TIMEOUT))
     strict = body.get("strict", DEFAULT_STRICT)
 

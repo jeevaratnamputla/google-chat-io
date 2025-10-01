@@ -74,7 +74,7 @@ spec:
       serviceAccountName: gca-post  # if using Workload Identity; otherwise omit
       containers:
         - name: app
-          image: gopalvithaljayanthi/gca-post:v1
+          image: gopalvithaljayanthi/gca-post:v2
           imagePullPolicy: IfNotPresent
           env:
             - name: LOG_LEVEL
@@ -146,22 +146,4 @@ spec:
                   number: 80
 ---
 # Optional NetworkPolicy: restrict access to gca-post to a specific namespace/label
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-argonaut-to-gca-post
-  namespace: gca
-spec:
-  podSelector:
-    matchLabels: { app: gca-post }
-  policyTypes: ["Ingress"]
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: argonaut
-          podSelector:
-            matchLabels: { app: argonaut }
-      ports:
-        - port: 9090
-          protocol: TCP
+#
