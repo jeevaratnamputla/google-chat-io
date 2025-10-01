@@ -101,11 +101,17 @@ def http_post():
 
     status, data = post_message(space, text, thread, timeout=timeout, strict=strict)
 
-    # NEW: always log full API response JSON
+
     try:
         log.warning("Chat API response JSON: %s", json.dumps(data, ensure_ascii=False))
-    except Exception:
-        log.warning("Chat API response TEXT: %s", str(data))
+        space_name = (data.get("space") or {}).get("name")
+        thread_name = (data.get("thread") or {}).get("name")
+        msg_name = data.get("name")
+        log.warning("Posted -> space=%s thread=%s msg=%s", space_name, thread_name, msg_name)
+    except Exception as e:
+        log.warning("Could not pretty-print response: %s | raw=%s", e, data)
+
+    # NEW: always log full API response JSON
 
     ok = 200 <= status < 300
     return jsonify({
