@@ -29,8 +29,8 @@ spec:
             - name: GOOGLE_CLOUD_PROJECT_NUMBER
               value: ""   # set if you need classic verification
             # Optional: forward normalized records somewhere in-cluster
-            # - name: FORWARD_URL
-            #   value: "http://argonaut.argonaut/webhook"
+            - name: FORWARD_URL
+              value: "http://argonaut.argonaut/webhook"
           ports:
             - containerPort: 8080
               name: http
