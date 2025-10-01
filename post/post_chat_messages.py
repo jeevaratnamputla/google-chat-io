@@ -52,6 +52,8 @@ def post_message(space: str, text: str, thread: Optional[str] = None,
 
     log.warning("post_chat: space=%s thread_in=%s thread_full=%s strict=%s",
                 space, thread, thread_full, strict)
+    log.warning("Chat API request -> url=%s params=%s payload=%s", url, params, json.dumps(payload, ensure_ascii=False))
+
     resp = _authorized_session().post(url, params=params, json=payload, timeout=timeout)
     try:
         data = resp.json()
@@ -69,6 +71,8 @@ app = Flask(__name__)
 def health():
     return "ok", 200
 
+# ...existing imports/config...
+
 @app.post("/post")
 def http_post():
     # Optional shared-secret auth
@@ -76,18 +80,37 @@ def http_post():
         return jsonify({"error": "unauthorized"}), 401
 
     body = request.get_json(silent=True) or {}
+    # NEW: log the raw request body
+    log.warning("HTTP /post body: %s", json.dumps(body, ensure_ascii=False))
+
     space = body.get("space") or body.get("channel")
     text = body.get("text")
     thread = body.get("thread") or body.get("thread_ts")
+    timeout = float(body.get("timeout", DEFAULT_TIMEOUT))
+    strict = body.get("strict", DEFAULT_STRICT)
+
+    # Normalize bare thread IDs to full resource
     if thread and not thread.startswith("spaces/"):
         thread = f"{space}/threads/{thread}"
 
-    timeout = float(body.get("timeout", DEFAULT_TIMEOUT))
-    strict = body.get("strict", DEFAULT_STRICT)
+    # NEW: log normalized values
+    log.warning("HTTP /post normalized -> space=%s thread=%s strict=%s", space, thread, strict)
 
     if not space or not text:
         return jsonify({"error": "space and text are required"}), 400
 
     status, data = post_message(space, text, thread, timeout=timeout, strict=strict)
+
+    # NEW: always log full API response JSON
+    try:
+        log.warning("Chat API response JSON: %s", json.dumps(data, ensure_ascii=False))
+    except Exception:
+        log.warning("Chat API response TEXT: %s", str(data))
+
     ok = 200 <= status < 300
-    return jsonify({"status": "ok" if ok else "error", "status_code": status, "response": data}), (200 if ok else 502)
+    return jsonify({
+        "status": "ok" if ok else "error",
+        "status_code": status,
+        "response": data
+    }), (200 if ok else 502)
+
