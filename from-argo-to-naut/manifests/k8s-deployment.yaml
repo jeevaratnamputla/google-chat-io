@@ -21,7 +21,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: app
-          image: your-registry/gca-argonaut-forwarder:latest
+          image: gopalvithaljayanthi/argocd-listener:2025-10-7-1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 7070
@@ -33,9 +33,9 @@ spec:
               value: "0.0.0.0"
             # --- Configure these as needed (defaults exist in code) ---
             - name: GCA_POST_URL
-              value: "http://gca-post.gca:9000/post"
+              value: "http://gca-post.gca:9090/post"
             - name: ARGONAUT_URL
-              value: "http://argonaut.argonaut:80/webhook"
+              value: "https://exargonaut.sandbox.opsmx.net/webhook"
             - name: GOOGLE_CHAT_APP_NAME
               value: "test-chat-app"
             # Optional bearer token for Argonaut webhook
@@ -65,6 +65,6 @@ spec:
               memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
+            readOnlyRootFilesystem: false
             capabilities:
               drop: ["ALL"]

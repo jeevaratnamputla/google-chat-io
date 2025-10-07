@@ -79,11 +79,11 @@ spec:
           env:
             - name: LOG_LEVEL
               value: "INFO"
-            - name: POST_ENDPOINT_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: post-endpoint-token
-                  key: token
+            # - name: POST_ENDPOINT_TOKEN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: post-endpoint-token
+            #       key: token
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: "/var/secrets/google/chat-poster-key.json"
           volumeMounts:
