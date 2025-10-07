@@ -74,7 +74,7 @@ spec:
       serviceAccountName: gca-post  # if using Workload Identity; otherwise omit
       containers:
         - name: app
-          image: gopalvithaljayanthi/gca-post:v4
+          image: gopalvithaljayanthi/gca-post:v5
           imagePullPolicy: IfNotPresent
           env:
             - name: LOG_LEVEL

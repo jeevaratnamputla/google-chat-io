@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gca-argonaut-forwarder
+  labels:
+    app: gca-argonaut-forwarder
+spec:
+  type: ClusterIP
+  selector:
+    app: gca-argonaut-forwarder
+  ports:
+    - name: http
+      port: 7070
+      targetPort: http
