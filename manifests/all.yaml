@@ -1,4 +1,26 @@
-# manifests/all.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: google-chat-space-map
+  namespace: argonaut
+data:
+  google_chat_space_url_map.json: |
+    [
+      {
+        "google_chat_display_name": "test-threading",
+        "FORWARD_URL": "http://argonaut.argonaut/webhook",
+        "FORWARD_TIMEOUT": 12,
+      }
+    #   ,
+    #   {
+    #     "google_chat_display_name": "Dev Chat",
+    #     "FORWARD_URL": "https://dev.example.com/hook",
+    #     "FORWARD_TIMEOUT": 8
+     #       "FORWARD_AUTH": "Bearer abc123"
+    #   }
+    # ]
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -26,11 +48,12 @@ spec:
               value: "false"
             - name: ADDONS_AUDIENCE
               value: "https://google-chat.sandbox.opsmx.net/chat"
-            - name: GOOGLE_CLOUD_PROJECT_NUMBER
-              value: ""   # set if you need classic verification
-            # Optional: forward normalized records somewhere in-cluster
-            - name: FORWARD_URL
-              value: "http://argonaut.argonaut/webhook"
+            - name: google_chat_space_url_map_path
+              value: "/tmp/config/space_url_map.yaml"
+          volumeMounts:
+            - name: config-volume
+              mountPath: /tmp/config
+              readOnly: true  
           ports:
             - containerPort: 8080
               name: http
@@ -42,6 +65,10 @@ spec:
             httpGet: { path: "/", port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: config-volume
+          configMap:
+            name: google-chat-space-map
 ---
 apiVersion: v1
 kind: Service
@@ -147,3 +174,10 @@ spec:
 ---
 # Optional NetworkPolicy: restrict access to gca-post to a specific namespace/label
 #
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gca-post
+  namespace: gca
+
