@@ -2,23 +2,21 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: google-chat-space-map
-  namespace: argonaut
+  namespace: gca
 data:
   google_chat_space_url_map.json: |
     [
       {
         "google_chat_display_name": "test-threading",
         "FORWARD_URL": "http://argonaut.argonaut/webhook",
-        "FORWARD_TIMEOUT": 12,
-      }
-    #   ,
-    #   {
-    #     "google_chat_display_name": "Dev Chat",
-    #     "FORWARD_URL": "https://dev.example.com/hook",
-    #     "FORWARD_TIMEOUT": 8
-     #       "FORWARD_AUTH": "Bearer abc123"
-    #   }
-    # ]
+        "FORWARD_TIMEOUT": "12"
+      },
+      {
+        "google_chat_display_name": "nonadmin-argonaut",
+        "FORWARD_URL": "http://argonaut.argonaut/webhook",
+        "FORWARD_TIMEOUT": "12"
+      } 
+    ]
 
 ---
 apiVersion: apps/v1
@@ -37,7 +35,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: gopalvithaljayanthi/gca-chat:v1
+          image: gopalvithaljayanthi/gca-chat:v2005-10-17-1
           imagePullPolicy: IfNotPresent
           env:
             - name: LOG_LEVEL
@@ -49,7 +47,7 @@ spec:
             - name: ADDONS_AUDIENCE
               value: "https://google-chat.sandbox.opsmx.net/chat"
             - name: google_chat_space_url_map_path
-              value: "/tmp/config/space_url_map.yaml"
+              value: "/tmp/config/google_chat_space_url_map.json"
           volumeMounts:
             - name: config-volume
               mountPath: /tmp/config
