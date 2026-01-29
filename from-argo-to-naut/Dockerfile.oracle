@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+FROM container-registry.oracle.com/os/oraclelinux:8.9
+
+# System updates + base tools
+RUN dnf -y update \
+ && dnf -y install \
+      python3.11 \
+      python3.11-pip \
+ && dnf clean all \
+ && rm -rf /var/cache/dnf
+
+# Make python3.11 the default python (optional but recommended)
+RUN alternatives --set python /usr/bin/python3.11 || true
+
+# Upgrade pip
+RUN pip3.11 install --no-cache-dir --upgrade pip setuptools wheel
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Create non-root user
+RUN useradd -m -s /sbin/nologin -c "" appuser
+
+
+WORKDIR /app
+
+# Install deps
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+# Copy app
+COPY service.py .
+
+# Drop privileges
+USER appuser
+
+EXPOSE 7070
+# Use gunicorn to serve Flask app "service:app"
+CMD ["gunicorn", "--bind", "0.0.0.0:7070", "--workers", "2", "--threads", "4", "service:app"]
