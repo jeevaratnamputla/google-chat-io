@@ -30,7 +30,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # Copy app
-COPY service.py .
+COPY post_to_gc_argonaut.py .
 
 # Drop privileges
 USER appuser

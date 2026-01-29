@@ -30,7 +30,9 @@ spec:
             - name: LOG_LEVEL
               value: "DEBUG"
             - name: GUNICORN_CMD_ARGS
-              value: "--workers 2 --threads 4 --worker-tmp-dir /app/tmp --access-logfile - --error-logfile - --log-level debug --capture-output --timeout 60"
+              value: "--workers 2 --threads 4 --worker-tmp-dir /tmp --access-logfile - --error-logfile - --log-level debug --capture-output --timeout 60"
+            - name: TMPDIR
+              value: "/tmp"
             - name: PORT
               value: "7070"
             - name: HOST
@@ -43,11 +45,7 @@ spec:
             - name: GOOGLE_CHAT_APP_NAME
               value: "test-chat-app"
             # Optional bearer token for Argonaut webhook
-            - name: ARGONAUT_POST_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: argonaut-webhook
-                  key: token
+
           readinessProbe:
             httpGet:
               path: /healthz
@@ -72,3 +70,9 @@ spec:
             readOnlyRootFilesystem: false
             capabilities:
               drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
