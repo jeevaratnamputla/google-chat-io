@@ -33,6 +33,8 @@ spec:
     metadata:
       labels: { app: gca-chat }
     spec:
+      securityContext:
+        runAsNonRoot: true
       containers:
         - name: app
           image: gopalvithaljayanthi/gca-chat:v2005-10-17-1
@@ -97,6 +99,8 @@ spec:
       labels: { app: gca-post }
     spec:
       serviceAccountName: gca-post  # if using Workload Identity; otherwise omit
+      securityContext:
+        runAsNonRoot: true
       containers:
         - name: app
           image: gopalvithaljayanthi/gca-post:v5
