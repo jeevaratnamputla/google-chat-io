@@ -208,7 +208,7 @@ def verify_addons_request(body: dict):
     iss = claims.get("iss")
     aud = claims.get("aud")
     email = claims.get("email")
-    log.warning("Add-ons token: iss=%s aud=%s email=%s", iss, aud, email)
+    log.warning("Add-ons token: iss=%s aud=%s email=[REDACTED]", iss, aud)
     return claims
 
 # ---------------- Minimal extract helpers ----------------
@@ -394,7 +394,7 @@ def chat_webhook():
         try:
             if is_addons:
                 claims = verify_addons_request(body)
-                log.warning("Add-ons token OK: sub=%s aud=%s email=%s", claims.get("sub"), claims.get("aud"), claims.get("email"))
+                log.warning("Add-ons token OK: sub=%s aud=%s email=[REDACTED]", claims.get("sub"), claims.get("aud"))
             else:
                 claims = verify_classic_request(request.headers.get("Authorization", ""))
                 log.warning("Classic token OK: sub=%s aud=%s iss=%s", claims.get("sub"), claims.get("aud"), claims.get("iss"))
