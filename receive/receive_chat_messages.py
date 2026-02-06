@@ -172,7 +172,7 @@ def verify_classic_request(auth_header: str):
     aud = claims_unverified.get("aud")
 
     expected_iss = "chat@system.gserviceaccount.com"
-    log.warning("Classic token: iss=%s aud=%s kid=%s", iss, aud, kid)
+    log.warning("Classic token verification in progress")
 
     try:
         key = _jwk_client.get_signing_key_from_jwt(token).key
@@ -208,7 +208,7 @@ def verify_addons_request(body: dict):
     iss = claims.get("iss")
     aud = claims.get("aud")
     email = claims.get("email")
-    log.warning("Add-ons token: iss=%s aud=%s email=%s", iss, aud, email)
+    log.warning("Add-ons token verification in progress")
     return claims
 
 # ---------------- Minimal extract helpers ----------------
@@ -394,10 +394,10 @@ def chat_webhook():
         try:
             if is_addons:
                 claims = verify_addons_request(body)
-                log.warning("Add-ons token OK: sub=%s aud=%s email=%s", claims.get("sub"), claims.get("aud"), claims.get("email"))
+                log.warning("Add-ons token verification successful")
             else:
                 claims = verify_classic_request(request.headers.get("Authorization", ""))
-                log.warning("Classic token OK: sub=%s aud=%s iss=%s", claims.get("sub"), claims.get("aud"), claims.get("iss"))
+                log.warning("Classic token verification successful")
         except Exception as e:
             verified = False
             log.error("AUTH FAILED: %s", e)
