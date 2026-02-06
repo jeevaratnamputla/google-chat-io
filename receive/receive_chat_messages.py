@@ -166,13 +166,12 @@ def verify_classic_request(auth_header: str):
     token = auth_header.split(" ", 1)[1]
 
     hdr = jwt.get_unverified_header(token)
-    claims_unverified = jwt.decode(token, options={"verify_signature": False})
+    # Get iss and aud from the header or decode only after verification
+    # For now, we'll rely on proper verification later in the function
     kid = hdr.get("kid")
-    iss = claims_unverified.get("iss")
-    aud = claims_unverified.get("aud")
 
     expected_iss = "chat@system.gserviceaccount.com"
-    log.warning("Classic token: iss=%s aud=%s kid=%s", iss, aud, kid)
+    log.warning("Classic token: kid=%s", kid)
 
     try:
         key = _jwk_client.get_signing_key_from_jwt(token).key
