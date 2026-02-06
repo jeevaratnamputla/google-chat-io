@@ -172,7 +172,7 @@ def verify_classic_request(auth_header: str):
     aud = claims_unverified.get("aud")
 
     expected_iss = "chat@system.gserviceaccount.com"
-    log.warning("Classic token: iss=%s aud=%s kid=%s", iss, aud, kid)
+    log.debug("Classic token verification: iss=%s aud=%s", iss, aud)
 
     try:
         key = _jwk_client.get_signing_key_from_jwt(token).key
